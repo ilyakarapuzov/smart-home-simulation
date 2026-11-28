@@ -10,6 +10,16 @@ public class AllTests {
     public static void main(String[] args) throws Exception {
         ArchitectTest.run();
         System.out.println("PASS: ArchitectTest");
-        System.out.println("Все тесты модуля 1 пройдены успешно.");
+
+        EmulatorTest.run();
+        System.out.println("PASS: EmulatorTest");
+
+        RulesTest.run();
+        System.out.println("PASS: RulesTest");
+
+        StatsTest.run();
+        System.out.println("PASS: StatsTest");
+
+        System.out.println("Все тесты пройдены успешно.");
     }
 }
