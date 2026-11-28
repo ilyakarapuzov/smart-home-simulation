@@ -1,0 +1,12 @@
+# Формат: <имя_правила> | <условие (через AND)> | <id_устройства> <ON|OFF>
+# Можно менять прямо во время работы программы в пошаговом режиме
+
+cold_on | temp < 20 | heater1 ON
+warm_off | temp >= 22 | heater1 OFF
+
+hot_on | temp > 25.5 | ac1 ON
+cool_off | temp <= 23 | ac1 OFF
+
+evening_light | motion == 1 AND light < 200 AND time 6..22 | lamp1 ON
+no_motion | motion == 0 | lamp1 OFF
+night_off | time 23..6 | lamp1 OFF
