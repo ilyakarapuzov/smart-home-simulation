@@ -10,13 +10,13 @@
 - `src/main/java/com/smarthome/stats` — журнал событий (`EventLogger`) и суточная статистика (`EnergyStats`)
 - `src/main/java/com/smarthome/demo` — пример добавления нового устройства (`Kettle`) без изменения существующих классов (`NewDeviceDemo`)
 - `src/test/java/com/smarthome/tests` — тесты по всем 4 модулям (`AllTests`)
-- `docs/` — диаграмма классов и отчет
+- `docs/` — диаграмма классов (`uml.md`) и материалы контрольной точки
 
 ## Требования
 
 - JDK 21 или новее (чистая Java SE, сторонние библиотеки не нужны).
 
-## Сборка и запуск из терминала
+## Сборка и запуск из терминала (macOS / Linux)
 
 Сборка:
 
@@ -58,10 +58,23 @@ java -cp out/main:out/test com.smarthome.tests.AllTests
 
 После прогона суток результаты сохраняются в `reports/events.log` и `reports/daily_report.txt`.
 
+## Сборка и запуск в Windows (PowerShell)
+
+```powershell
+chcp 65001
+mkdir out\main, out\test -Force | Out-Null
+javac --release 21 -encoding UTF-8 -d out\main (Get-ChildItem -Recurse src\main\java -Filter *.java | ForEach-Object FullName)
+javac --release 21 -encoding UTF-8 -cp out\main -d out\test (Get-ChildItem -Recurse src\test\java -Filter *.java | ForEach-Object FullName)
+java "-Dfile.encoding=UTF-8" "-Dstdout.encoding=UTF-8" -cp "out\main;out\test" com.smarthome.tests.AllTests
+java "-Dfile.encoding=UTF-8" "-Dstdout.encoding=UTF-8" -cp out\main com.smarthome.Main --demo
+java "-Dfile.encoding=UTF-8" "-Dstdout.encoding=UTF-8" -cp out\main com.smarthome.demo.NewDeviceDemo
+```
+
 ## Запуск в IntelliJ IDEA
 
-1. Откройте папку проекта в IntelliJ IDEA.
-2. В верхнем списке конфигураций выберите `Main`, `NewDeviceDemo` или `AllTests` и нажмите Run.
+1. Откройте папку проекта в IntelliJ IDEA (`File -> Open`).
+2. В дереве проекта отметьте `src/main/java` как **Sources Root**, а `src/test/java` как **Test Sources Root** (при необходимости выберите JDK 21+ в **Setup SDK**).
+3. Запустите кнопкой **Run** нужный класс: `com.smarthome.Main`, `com.smarthome.demo.NewDeviceDemo` или `com.smarthome.tests.AllTests`.
 
 ## Формат файла правил (`rules.txt`)
 
