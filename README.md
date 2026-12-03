@@ -1,87 +1,88 @@
 # Система умного дома (симуляция)
 
-Учебный проект на Java SE без внешних фреймворков. Программа эмулирует показания датчиков (температура, освещенность, движение) за 24 часа, применяет правила из текстового файла `rules.txt`, управляет устройствами и сохраняет журнал событий и статистику энергопотребления.
+Учебный командный проект: симуляция работы умного дома с датчиками, устройствами, правилами автоматизации в текстовом файле, журналом событий и статистикой энергопотребления.
 
-## Структура проекта
+- **Вуз:** Воронежский государственный университет инженерных технологий (ВГУИТ), г. Воронеж
+- **Курс:** 2 курс, 1 семестр (гр. У-254)
+- **Преподаватель:** Михаил Сергеевич Крючков
+- **Стек:** Java SE, без внешних фреймворков
+- **Срок:** семестр, 14 недель
 
-- `src/main/java/com/smarthome/core` — интерфейсы датчиков и устройств, реализации 3 датчиков (`TemperatureSensor`, `LightSensor`, `MotionSensor`) и 3 устройств (`Lamp`, `Heater`, `AirConditioner`), фабрики `SensorFactory` и `DeviceFactory`
-- `src/main/java/com/smarthome/emulator` — эмулятор среды на 24 часа (`EnvironmentEmulator`)
-- `src/main/java/com/smarthome/rules` — стратегии условий (`ConditionStrategy`), парсер и движок правил с перечитыванием `rules.txt` (`RuleEngine`)
-- `src/main/java/com/smarthome/stats` — журнал событий (`EventLogger`) и суточная статистика (`EnergyStats`)
-- `src/main/java/com/smarthome/demo` — пример добавления нового устройства (`Kettle`) без изменения существующих классов (`NewDeviceDemo`)
-- `src/test/java/com/smarthome/tests` — тесты по всем 4 модулям (`AllTests`)
-- `docs/` — диаграмма классов (`uml.md`) и материалы контрольной точки
+## Команда
 
-## Требования
+| Участник | Роль |
+|---|---|
+| Карапузов Илья | Архитектор системы |
+| Калинин Илья | Разработчик эмулятора среды |
+| Алёшкин Егор | Разработчик движка правил |
+| Катасонов Владислав | Разработчик журнала и статистики |
 
-- JDK 21 или новее (чистая Java SE, сторонние библиотеки не нужны).
+## Цель проекта
 
-## Сборка и запуск из терминала (macOS / Linux)
+Спроектировать расширяемую систему автоматизации на паттернах проектирования с эмуляцией физической среды на протяжении 24 часов.
 
-Сборка:
+## О проекте
+
+Программа моделирует сутки работы умного дома (`00:00` – `23:00` с шагом в 1 час). Эмулятор меняет температуру, уровень освещенности и движение в зависимости от времени суток и состояния приборов.
+
+Датчики передают новые показания подписчикам, а движок правил проверяет условия «если — то» из файла `rules.txt` и управляет устройствами. Все переключения пишутся в журнал, и в конце суток выводится отчет по расходу электроэнергии.
+
+## Основные возможности
+
+- 3 типа датчиков (температура, свет, движение) и 3 типа устройств (лампа, обогреватель, кондиционер) через общие интерфейсы.
+- Паттерны проектирования: `Observer` для датчиков, `Strategy` для правил, `Factory` для устройств и датчиков.
+- Перечитывание правил из файла `rules.txt` без перезапуска программы.
+- Журнал событий (`reports/events.log`) и суточная статистика в кВт·ч (`reports/daily_report.txt`).
+- Добавление нового устройства (`Kettle`) без изменения существующих классов (`NewDeviceDemo`).
+
+## Запуск
+
+Нужен установленный **JDK 21** или новее.
+
+### В IntelliJ IDEA
+
+1. Открыть папку проекта в IntelliJ IDEA.
+2. Отметить `src/main/java` как **Sources Root**, `src/test/java` как **Test Sources Root**.
+3. Запустить нужный класс:
+   - `Main` — меню (прогон 24 часов, пошаговый режим, демо нового устройства);
+   - `NewDeviceDemo` — демонстрация добавления нового устройства `Kettle`;
+   - `AllTests` — запуск всех тестов.
+
+### В терминале (macOS / Linux)
 
 ```bash
 mkdir -p out/main out/test
 javac --release 21 -d out/main $(find src/main/java -name '*.java')
 javac --release 21 -cp out/main -d out/test $(find src/test/java -name '*.java')
-```
 
-Запуск программы (меню выбора режима):
-
-```bash
 java -cp out/main com.smarthome.Main
-```
-
-Прямой запуск 24-часового сценария:
-
-```bash
-java -cp out/main com.smarthome.Main --demo
-```
-
-Запуск пошагового режима (для проверки перечитывания `rules.txt` на лету):
-
-```bash
-java -cp out/main com.smarthome.Main --step
-```
-
-Демонстрация добавления нового устройства (`Kettle`) без изменения существующих классов:
-
-```bash
-java -cp out/main com.smarthome.demo.NewDeviceDemo
-```
-
-Запуск тестов:
-
-```bash
 java -cp out/main:out/test com.smarthome.tests.AllTests
 ```
 
-После прогона суток результаты сохраняются в `reports/events.log` и `reports/daily_report.txt`.
+Можно запускать сразу нужный режим без меню: `Main --demo` (24 часа) или `Main --step` (пошаговый режим для проверки `rules.txt`).
 
-## Сборка и запуск в Windows (PowerShell)
+### В Windows (PowerShell)
 
 ```powershell
-chcp 65001
 mkdir out\main, out\test -Force | Out-Null
 javac --release 21 -encoding UTF-8 -d out\main (Get-ChildItem -Recurse src\main\java -Filter *.java | ForEach-Object FullName)
 javac --release 21 -encoding UTF-8 -cp out\main -d out\test (Get-ChildItem -Recurse src\test\java -Filter *.java | ForEach-Object FullName)
-java "-Dfile.encoding=UTF-8" "-Dstdout.encoding=UTF-8" -cp "out\main;out\test" com.smarthome.tests.AllTests
+
 java "-Dfile.encoding=UTF-8" "-Dstdout.encoding=UTF-8" -cp out\main com.smarthome.Main --demo
-java "-Dfile.encoding=UTF-8" "-Dstdout.encoding=UTF-8" -cp out\main com.smarthome.demo.NewDeviceDemo
+java "-Dfile.encoding=UTF-8" "-Dstdout.encoding=UTF-8" -cp "out\main;out\test" com.smarthome.tests.AllTests
 ```
 
-## Запуск в IntelliJ IDEA
-
-1. Откройте папку проекта в IntelliJ IDEA (`File -> Open`).
-2. В дереве проекта отметьте `src/main/java` как **Sources Root**, а `src/test/java` как **Test Sources Root** (при необходимости выберите JDK 21+ в **Setup SDK**).
-3. Запустите кнопкой **Run** нужный класс: `com.smarthome.Main`, `com.smarthome.demo.NewDeviceDemo` или `com.smarthome.tests.AllTests`.
-
-## Формат файла правил (`rules.txt`)
-
-Каждая строка имеет вид:
+## Формат правил (`rules.txt`)
 
 ```text
-<имя_правила> | <условие через AND> | <id_устройства> <ON|OFF>
+cold_on | temp < 20 | heater1 ON
+evening_light | motion == 1 AND light < 200 AND time 6..22 | lamp1 ON
 ```
 
-Поддерживаются сравнения по датчикам (`temp`, `light`, `motion` с операторами `<`, `<=`, `>`, `>=`, `==`, `!=`) и диапазон времени `time <от>..<до>`. При редактировании `rules.txt` в пошаговом режиме правила перечитываются автоматически без перезапуска программы.
+Формат строки: `<имя> | <условие через AND> | <устройство ON/OFF>`. В пошаговом режиме файл можно менять прямо во время работы программы — правила обновляются на следующем шаге.
+
+## Защита проекта
+
+- Презентация до 10 минут: задача, архитектура и UML-диаграмма ([docs/uml.md](docs/uml.md)), демонстрация работы программы.
+- Вопросы преподавателя: 10 минут, персонально каждому участнику по его модулю.
+- Сдаваемые материалы: репозиторий, README, отчет 5–8 страниц, набор тестов.
